@@ -19,14 +19,18 @@ jobs:
           for attempt in 1 2 3 4 5; do
             code=$(curl -s -o /dev/null -w "%{http_code}" -m 120 "$APP_URL/_stcore/health" || echo 000)
             echo "attempt $attempt: HTTP $code"
-            if [ "$code" = "200" ]; then
-              echo "the app is up"
-              exit 0
-            fi
-            if [ "$code" = "404" ]; then
-              echo "::notice::no app at this address yet - deploy it on share.streamlit.io (if you pick a different subdomain, set the repository variable APP_URL)"
-              exit 0
-            fi
+            case "$code" in
+              200)
+                echo "the app is up"
+                exit 0
+                ;;
+              3??|404)
+                # streamlit.app redirects unknown addresses to its login page:
+                # no app at this address yet
+                echo "::notice::no app at this address yet - deploy it on share.streamlit.io (if you pick a different subdomain, set the repository variable APP_URL)"
+                exit 0
+                ;;
+            esac
             sleep 20        # the app might be sleeping and waking up
           done
           echo "the app did not answer with 200"
