@@ -102,3 +102,9 @@ python collect_data.py
 
 **Deployment:** share.streamlit.io → sign in with GitHub → create app from this
 repository → branch `main`, file `app.py`, Python 3.12.
+
+## A note on AI tools
+
+AI tools were allowed and used in this project. Every team member can explain every
+line of the code; decisions (which test, which model, which threshold, how we cut the
+text) are explained on the website in section 6 ("Is our result real?").
