@@ -62,3 +62,14 @@ too little signal), collapse whitespace.
 | `data/languages_raw.csv` | the raw data |
 | `results/` | made by `keras_part.ipynb`: learning curve, scores, saved model |
 | `requirements.txt` | packages for the website (no tensorflow — too big for the free server) |
+
+**Our model (part F):** logistic regression and an MLP classifier on letter-frequency
+features, with a `DummyClassifier` baseline, evaluated by **accuracy** on a 75/25
+train/test split (`random_state=0`, stratified).
+
+**Statistical test (part E):** chi-square test — are the letter distributions of two
+languages really different? (Polish vs English, and French vs Spanish.)
+
+**Keras network (part I):** dense network, `Dense(5, activation="softmax")` output
+(5 languages), loss `sparse_categorical_crossentropy`, metric `accuracy`, trained on
+the same train/test split as the website model.
