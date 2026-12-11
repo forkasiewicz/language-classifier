@@ -185,7 +185,6 @@ for counter in letter_counts_by_language(data).values():
 pooled_total = sum(pooled.values())
 fig, axes = plt.subplots(1, 5, figsize=(14, 3.2), sharey=True)
 for ax, lang in zip(axes, LANGUAGES):
-    total = sum(shares[lang].values())
     typical = sorted(shares[lang].items(),
                      key=lambda item: -(item[1] - pooled[item[0]] / pooled_total))[:5]
     ax.bar([ch for ch, _ in typical],
@@ -201,8 +200,9 @@ plt.close(fig)
 
 st.subheader("How long are our pieces?")
 fig, ax = plt.subplots(figsize=(8, 4))
-ax.boxplot([data[data["language"] == lang]["length"] for lang in LANGUAGES],
-           labels=LANGUAGES, showfliers=False)
+ax.boxplot([data[data["language"] == lang]["length"] for lang in LANGUAGES], showfliers=False)
+ax.set_xticks(range(1, len(LANGUAGES) + 1))
+ax.set_xticklabels(LANGUAGES)
 ax.set_ylabel("length (characters)")
 ax.set_title("Length of the text pieces, by language")
 st.pyplot(fig)
