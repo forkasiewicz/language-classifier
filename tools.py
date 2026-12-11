@@ -4,47 +4,56 @@ Two important functions:
   - load_data():          reads the raw data from data/ and cleans it (part C)
   - letter_frequencies(): the function the whole project is built on (part D+)
 """
+import unicodedata
+
 import pandas as pd
 
 DATA_FILE = "data/languages_raw.csv"
 
-# The languages we compare (order matters: it is the order of our model's classes)
+# The 5 languages we compare (the order is used for the charts)
 LANGUAGES = ["Polish", "English", "German", "Spanish", "French"]
+
+
+def latin_letters(text):
+    """The Latin letters of a text, lower case - the letters we actually count.
+
+    Spaces, digits, punctuation and other scripts (Greek, Cyrillic...) are removed.
+    """
+    return [ch for ch in text.lower()
+            if ch.isalpha() and unicodedata.name(ch, "").startswith("LATIN")]
 
 
 def letter_frequencies(text):
     """Return how often each letter appears in a text, as a share (0-1).
 
     Steps:
-      1. lower case        - "ALA" and "ala" should count the same
-      2. keep letters only - remove spaces, digits, punctuation
-      3. count each letter
-      4. divide every count by the total number of letters -> a share
+      1. lower case and keep Latin letters only (see latin_letters)
+      2. count each letter
+      3. divide every count by the total number of letters -> a share
 
     Returns a dictionary like {"a": 0.08, "b": 0.02, ...}.
     Letters with accents (ą, ü, ñ, é...) count as their own letters -
     that is exactly what makes Polish, German and French recognisable.
     An empty text returns an empty dictionary.
     """
-    text = text.lower()                                # 1. lower case
-    letters = [ch for ch in text if ch.isalpha()]     # 2. only letters (includes ą, ü, ñ...)
+    letters = latin_letters(text)                      # 1. lower case, Latin letters only
     if not letters:
         return {}
     counts = {}
-    for ch in letters:                                # 3. count each letter
+    for ch in letters:                                # 2. count each letter
         counts[ch] = counts.get(ch, 0) + 1
-    total = len(letters)                              # 4. shares, not raw counts
+    total = len(letters)                              # 3. shares, not raw counts
     return {ch: count / total for ch, count in counts.items()}
 
 
 def build_vocab(texts):
-    """Every letter that appears in at least one text, sorted (a-z, ą, ü, ñ, ...).
+    """Every Latin letter that appears in at least one text, sorted (a-z, ą, ü, ñ, ...).
 
     The vocabulary is the list of our model's columns: one column per letter.
     """
     vocab = set()
     for text in texts:
-        vocab.update(ch for ch in text.lower() if ch.isalpha())
+        vocab.update(letter_frequencies(text))
     return sorted(vocab)
 
 
@@ -80,7 +89,7 @@ def load_data():
     data = pd.read_csv(DATA_FILE)                          # 1. read the raw file
     data = data.drop_duplicates(subset="text")             # 2. same piece twice -> keep one
     data["text"] = data["text"].str.strip()                # 3. remove whitespace
-    data["n_letters"] = data["text"].apply(lambda t: sum(ch.isalpha() for ch in t))
+    data["n_letters"] = data["text"].apply(lambda t: len(latin_letters(t)))
     data = data[data["n_letters"] >= 30]                   # 4. too few letters -> no signal
     data["length"] = data["text"].str.len()                # 5. new column: characters
     data = data.reset_index(drop=True)
