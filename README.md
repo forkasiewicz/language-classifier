@@ -73,3 +73,13 @@ languages really different? (Polish vs English, and French vs Spanish.)
 **Keras network (part I):** dense network, `Dense(5, activation="softmax")` output
 (5 languages), loss `sparse_categorical_crossentropy`, metric `accuracy`, trained on
 the same train/test split as the website model.
+
+## Who did what
+
+| Person | Role |
+|---|---|
+| **Kacper Forkasiewicz** | GitHub repo, data collection script (`collect_data.py`), `tools.py` |
+| **Oskar Jablonski** | exploring + charts + statistical test, website sections 1–3 |
+| **Itan Cotin** | models (part F), Keras notebook (part I), deployment |
+
+*(all three of us worked on testing, the presentation and the "Try it yourself" section)*
