@@ -60,6 +60,46 @@ def letter_shares(data):
     return shares
 
 
+@st.cache_resource                              # train the models ONCE (classes 9+10)
+def train_models(X, y):
+    """Split the data the SAME way as keras_part.ipynb, train 3 models, return them."""
+    idx_train, idx_test = train_test_split(
+        np.arange(len(X)), test_size=0.25, random_state=0, stratify=y)
+    X_train, X_test = X.iloc[idx_train], X.iloc[idx_test]
+    y_train, y_test = y.iloc[idx_train], y.iloc[idx_test]
+
+    logistic = LogisticRegression(max_iter=2000).fit(X_train, y_train)
+    mlp = make_pipeline(
+        StandardScaler(),                       # networks/MLPs learn better with scaled inputs
+        MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=1500, random_state=0),
+    ).fit(X_train, y_train)
+    baseline = DummyClassifier(strategy="stratified").fit(X_train, y_train)  # "guess by class frequency"
+
+    scores = {
+        "logistic": accuracy_score(y_test, logistic.predict(X_test)),
+        "mlp": accuracy_score(y_test, mlp.predict(X_test)),
+        "baseline": accuracy_score(y_test, baseline.predict(X_test)),
+    }
+    return logistic, mlp, baseline, X_test, y_test, scores, idx_train, idx_test
+
+
+@st.cache_data
+def accuracy_by_length(texts, y, vocab):
+    """Experiment (step 5 of the topic): how does accuracy change with the length of the text?
+
+    Every model sees the SAME train/test split (the row indices), only the texts get shorter.
+    """
+    lengths = [10, 20, 50, 100]
+    idx_train, idx_test = train_test_split(
+        np.arange(len(texts)), test_size=0.25, random_state=0, stratify=y)
+    accuracies = []
+    for n in lengths:
+        X_n = build_features([text[:n] for text in texts], vocab)   # cut every text to n characters
+        model = LogisticRegression(max_iter=2000).fit(X_n.iloc[idx_train], y.iloc[idx_train])
+        accuracies.append(model.score(X_n.iloc[idx_test], y.iloc[idx_test]))
+    return lengths, accuracies
+
+
 def chi_square_two_languages(counts_a, counts_b, lang_a, lang_b):
     """Chi-square test: are the letter distributions of two languages different?
 
@@ -185,3 +225,63 @@ in different proportions — the letter frequencies carry real information about
 but (as you will see in the model below) it is much *smaller* than Polish–English,
 because the two languages share most of their letters.
 """)
+
+# ---------------------------------------------------------------- 4. our model (2 min)
+st.header("4. Our model")
+st.markdown(f"""
+**Input:** one row per piece of text — the share of each of the **{len(vocab)} letters**
+in our vocabulary (a-z plus ą, ę, ó, ü, ñ, é...). **Output:** the language (5 classes).
+Split: 75% training / 25% test, `random_state=0`, stratified (same split as the Keras notebook).
+""")
+logistic, mlp, baseline, X_test, y_test, scores, idx_train, idx_test = train_models(X, y)
+col1, col2, col3 = st.columns(3)
+col1.metric("Logistic regression", f"{scores['logistic']:.1%}")
+col2.metric("MLP (neural network)", f"{scores['mlp']:.1%}")
+col3.metric("Baseline (guess by frequency)", f"{scores['baseline']:.1%}")
+st.markdown("""
+**Why these models?** The features are already numbers on a similar scale (shares that add up to 1),
+so a simple logistic regression is a strong starting point; the MLP can learn more complex
+combinations of letters. The baseline always answers with the most frequent class pattern —
+any real model must beat it to be worth anything. **Metric: accuracy** — the share of pieces
+the model names correctly.
+""")
+
+best_name = max(("logistic", "mlp"), key=lambda name: scores[name])
+best_model = logistic if best_name == "logistic" else mlp
+fig, ax = plt.subplots(figsize=(6.5, 5.5))
+ConfusionMatrixDisplay.from_estimator(best_model, X_test, y_test, ax=ax, cmap="Blues", colorbar=False)
+ax.set_title(f"Confusion matrix — {best_name} (rows: true language, columns: prediction)")
+plt.xticks(rotation=30, ha="right")
+st.pyplot(fig)
+plt.close(fig)
+st.markdown("The diagonal (correct predictions) should be dark. Look at which two languages trade mistakes — "
+            "is it the French/Spanish pair our hypothesis predicted?")
+
+st.subheader("Experiment: how much text does the detector need?")
+lengths, accuracies = accuracy_by_length(list(data["text"]), y, vocab)
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(lengths, accuracies, "o-", color="seagreen")
+ax.set_xlabel("length of the text (characters)")
+ax.set_ylabel("test accuracy")
+ax.set_title("Accuracy vs text length (logistic regression, same split)")
+ax.set_xticks(lengths)
+st.pyplot(fig)
+plt.close(fig)
+st.caption("This is the Central-Limit-theorem intuition: a few characters rarely contain the "
+           "distinctive letters; ~100 characters is usually enough.")
+
+st.subheader("Our Keras network (part I)")
+results_file = Path("results/keras_results.json")                # made by keras_part.ipynb on our computer
+if results_file.exists():
+    keras_results = json.loads(results_file.read_text())
+    metric = keras_results["metric"]
+    col1, col2 = st.columns(2)
+    col1.metric(f"Keras network: {metric}", f"{keras_results['keras_score']:.1%}")
+    col2.metric(f"{keras_results['sklearn_model']}: {metric}", f"{keras_results['sklearn_score']:.1%}")
+    st.caption(f"Network: {keras_results['network']} · {keras_results['epochs']} epochs · trained in keras_part.ipynb")
+    st.image("results/keras_learning_curve.png")
+    st.markdown("Did the network beat the scikit-learn model? Is it overfitting? "
+                "Look at the learning curve: if the validation line turns UP while the training dots keep going down, "
+                "the network is memorising the training data.")
+else:
+    st.warning("No Keras results yet: run keras_part.ipynb - it saves results/keras_results.json and the learning curve.")
