@@ -1,0 +1,9 @@
+{
+  "metric": "accuracy",
+  "lower_is_better": false,
+  "keras_score": 0.9111,
+  "sklearn_score": 0.9111,
+  "sklearn_model": "LogisticRegression",
+  "network": "Dense 64 relu -> Dropout 0.3 -> Dense 32 relu -> Dense 5 softmax",
+  "epochs": 100
+}
