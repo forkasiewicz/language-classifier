@@ -22,7 +22,7 @@ from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from tools import LANGUAGES, build_features, build_vocab, letter_frequencies, load_data
+from tools import LANGUAGES, build_features, build_vocab, latin_letters, letter_frequencies, load_data
 
 st.set_page_config(page_title="Which language is this?")
 
@@ -45,7 +45,7 @@ def letter_counts_by_language(data):
     for language in LANGUAGES:
         counter = Counter()
         for text in data[data["language"] == language]["text"]:
-            counter.update(ch for ch in text.lower() if ch.isalpha())
+            counter.update(latin_letters(text))
         counts[language] = counter
     return counts
 
@@ -263,8 +263,9 @@ ax.set_title(f"Confusion matrix — {best_name} (rows: true language, columns: p
 plt.xticks(rotation=30, ha="right")
 st.pyplot(fig)
 plt.close(fig)
-st.markdown("The diagonal (correct predictions) should be dark. Look at which two languages trade mistakes — "
-            "is it the French/Spanish pair our hypothesis predicted?")
+st.markdown("The diagonal (correct predictions) should be dark. The biggest mistakes are "
+            "English and Polish traded with each other; Spanish is the hardest language "
+            "(35 of 41 correct) - it gets confused mainly with French, as our hypothesis predicted.")
 
 st.subheader("Experiment: how much text does the detector need?")
 lengths, accuracies = accuracy_by_length(list(data["text"]), y, vocab)
@@ -276,8 +277,8 @@ ax.set_title("Accuracy vs text length (logistic regression, same split)")
 ax.set_xticks(lengths)
 st.pyplot(fig)
 plt.close(fig)
-st.caption("Very short pieces usually do not contain the distinctive letters at all, "
-           "so the model cannot tell the languages apart. Around 100 characters is usually enough.")
+st.caption("Even 10 characters carry more signal than the baseline (52% vs 24%), "
+           "but for reliable detection you need around 50-100 characters.")
 
 st.subheader("Our Keras network (part I)")
 results_file = Path("results/keras_results.json")                # made by keras_part.ipynb on our computer
@@ -298,9 +299,10 @@ else:
 # ---------------------------------------------------------------- 5. try it yourself (1.5 min)
 st.header("5. Try it yourself")
 user_text = st.text_area("Type a sentence in any language (Polish, English, German, Spanish, French...):",
-                         value="Zażółć gęślą jaźń.", height=80)
+                         value="To zdanie zawiera zażółć, gęślą i jaźń, czyli wszystkie polskie znaki.",
+                         height=80)
 if user_text.strip():
-    n_letters = sum(ch.isalpha() for ch in user_text)
+    n_letters = len(latin_letters(user_text))
     if n_letters < 30:
         st.warning(f"Your text has only {n_letters} letters — our models were trained on pieces with at least 30. "
                    "The prediction will be unreliable.")
@@ -324,13 +326,23 @@ st.header("6. Is our result real?")
 st.markdown("""
 - **Limitations of our data:** Wikipedia is formal, encyclopaedic prose — real messages
   (chat, subtitles, social media) look different (no diacritics, emoji, slang).
-  We only test 5 languages, and random articles can be about anything, so some pieces
-  are short lists or unusual topics.
+  We only test 5 languages, the classes are not balanced (English 319 pieces, Spanish 164),
+  and random articles can be about anything.
 - **Limitations of our model:** it sees ONLY letter frequencies — no word order, no words.
-  It cannot detect a language it has never been trained on, and it fails on texts where
-  people skip the special letters ("ez byloby latwo" instead of "że byloby łatwo").
-- **What surprised us:** *(we filled this in after seeing the results — see below)*
-- **What the AI got wrong (and how we noticed):** *(see below)*
+  It cannot detect a language it has never been trained on. It also works worse on very
+  short texts: 10 characters give only 52% accuracy (see the experiment above).
+- **What surprised us:** we thought Polish, German and French would depend on their special
+  letters (ą, ü, é...). We removed ALL diacritics from the data and retrained: accuracy fell
+  only from 91% to 88%, and the model still recognises Polish written without diacritics.
+  The ordinary letters (how often vowels, 'e', 'n', 's' appear) carry most of the signal.
+  The second surprise: the neural network (MLP, 90%) did NOT beat the simple scaled logistic
+  regression (91%) - with ~1 000 rows the simpler model is enough.
+- **What the AI got wrong (and how we noticed):** the first version of the code used a plain
+  `LogisticRegression` without the `StandardScaler` and reached only 63% - the confusion
+  matrix showed it pushing almost every language into the English column. We noticed because
+  the MLP scored ~90% and we could not explain such a gap. The cause: the letter shares are
+  tiny numbers (0-0.15), so the regularisation punished the model far too hard; after scaling
+  the columns the same model reaches 91%.
 - **With more time we would:** add more languages, use letter *pairs* (bigrams) instead of
   single letters, and test on real chat messages.
 """)
