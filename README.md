@@ -103,6 +103,17 @@ python collect_data.py
 **Deployment:** share.streamlit.io → sign in with GitHub → create app from this
 repository → branch `main`, file `app.py`, Python 3.12.
 
+## Results so far (11.12.2026)
+
+- 1 077 clean pieces of text, 5 languages, 59 letters in the vocabulary.
+- Logistic regression with StandardScaler: **91.1%** test accuracy
+  (without the scaler: 63%; baseline: ~19%). MLP: 89.6%.
+- Keras network (5-class softmax): **91.1%** - a tie with the logistic regression.
+- Chi-square: the letter distributions of all language pairs differ significantly
+  (p < 1e-200 for Polish-English and French-Spanish).
+- Accuracy by text length: 52% at 10 characters, 91% at 100.
+- Removing all diacritics costs only 3 points (91% -> 88%).
+
 ## A note on AI tools
 
 AI tools were allowed and used in this project. Every team member can explain every
