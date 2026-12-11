@@ -83,3 +83,22 @@ the same train/test split as the website model.
 | **Itan Cotin** | models (part F), Keras notebook (part I), deployment |
 
 *(all three of us worked on testing, the presentation and the "Try it yourself" section)*
+
+## How to run it
+
+```bash
+# 1. install the packages (once)
+pip install -r requirements.txt
+
+# 2. run the website
+streamlit run app.py
+
+# 3. (optional) re-collect the data yourself — needs internet
+python collect_data.py
+
+# 4. (optional) re-train the Keras network — needs tensorflow (pip install tensorflow)
+#    open keras_part.ipynb and Run All
+```
+
+**Deployment:** share.streamlit.io → sign in with GitHub → create app from this
+repository → branch `main`, file `app.py`, Python 3.12.
