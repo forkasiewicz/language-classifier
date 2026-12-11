@@ -2,9 +2,11 @@
 
 **Final project · Introduction to Python and Machine Learning · Team 8**
 
-Team members: **Kacper Forkasiewicz, Oskar Jablonski, Itan Cotin**
+Team members: **Kacper Forkasiewicz, Oskar Jabłoński, Itan Cotin**
 
 Website: *(link added after deployment on Streamlit Community Cloud)*
+
+[![tests](https://github.com/forkasiewicz/python_and_ml_final_project/actions/workflows/tests.yml/badge.svg)](https://github.com/forkasiewicz/python_and_ml_final_project/actions/workflows/tests.yml)
 
 ---
 
@@ -79,7 +81,7 @@ the same train/test split as the website model.
 | Person | Role |
 |---|---|
 | **Kacper Forkasiewicz** | GitHub repo, data collection script (`collect_data.py`), `tools.py` |
-| **Oskar Jablonski** | exploring + charts + statistical test, website sections 1–3 |
+| **Oskar Jabłoński** | exploring + charts + statistical test, website sections 1–3 |
 | **Itan Cotin** | models (part F), Keras notebook (part I), deployment |
 
 *(all three of us worked on testing, the presentation and the "Try it yourself" section)*
