@@ -4,10 +4,11 @@
 
 Team members: **Kacper Forkasiewicz, Oskar Jabłoński, Itan Cotin**
 
-Website: *(link added after deployment on Streamlit Community Cloud)*
+Website: **https://language-classifier-ku.streamlit.app**
 
 [![tests](https://github.com/forkasiewicz/language-classifier/actions/workflows/tests.yml/badge.svg)](https://github.com/forkasiewicz/language-classifier/actions/workflows/tests.yml)
 [![app check](https://github.com/forkasiewicz/language-classifier/actions/workflows/app-check.yml/badge.svg)](https://github.com/forkasiewicz/language-classifier/actions/workflows/app-check.yml)
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://language-classifier-ku.streamlit.app)
 
 ---
 

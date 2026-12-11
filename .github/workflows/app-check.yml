@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Is the Streamlit app alive?
         env:
-          APP_URL: ${{ vars.APP_URL || 'https://language-classifier.streamlit.app' }}
+          APP_URL: ${{ vars.APP_URL || 'https://language-classifier-ku.streamlit.app' }}
         run: |
           echo "checking $APP_URL/_stcore/health ..."
           for attempt in 1 2 3 4 5; do
