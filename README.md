@@ -50,3 +50,15 @@ room for cleaning). Each piece is ~80–140 characters.
 **Cleaning** (see `load_data()` in `tools.py`): remove duplicate pieces, remove
 pieces that are too short after removing non-letter characters (< 30 letters —
 too little signal), collapse whitespace.
+
+## C–I. What the project contains
+
+| File | What it is |
+|---|---|
+| `app.py` | the website (Streamlit) — sections 1–6 of our presentation |
+| `tools.py` | `load_data()` (cleaning) and `letter_frequencies()` (our own function) |
+| `collect_data.py` | the script that downloaded the data from Wikipedia |
+| `keras_part.ipynb` | part I: our Keras network (runs locally/Colab, NOT on the website) |
+| `data/languages_raw.csv` | the raw data |
+| `results/` | made by `keras_part.ipynb`: learning curve, scores, saved model |
+| `requirements.txt` | packages for the website (no tensorflow — too big for the free server) |
