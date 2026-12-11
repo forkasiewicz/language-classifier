@@ -6,7 +6,7 @@ Team members: **Kacper Forkasiewicz, Oskar Jabłoński, Itan Cotin**
 
 Website: *(link added after deployment on Streamlit Community Cloud)*
 
-[![tests](https://github.com/forkasiewicz/python_and_ml_final_project/actions/workflows/tests.yml/badge.svg)](https://github.com/forkasiewicz/python_and_ml_final_project/actions/workflows/tests.yml)
+[![tests](https://github.com/forkasiewicz/language-classifier/actions/workflows/tests.yml/badge.svg)](https://github.com/forkasiewicz/language-classifier/actions/workflows/tests.yml)
 
 ---
 
