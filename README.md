@@ -29,3 +29,24 @@ short pieces of text (~100 characters).
    rare letters that give the language away.
 4. A simple **logistic regression** on letter frequencies should already work well;
    a neural network may help a little, but probably not dramatically on ~750 rows.
+
+## B. Our data
+
+**Source:** plain-text extracts of random Wikipedia articles, downloaded with the
+official MediaWiki API (`https://<lang>.wikipedia.org/w/api.php`) — one article set per
+language: `pl`, `en`, `de`, `es`, `fr`. No scraping of websites that forbid it; the
+API is free and public.
+
+**How we collected it:** the script `collect_data.py` (run by the team on
+2026-12-11) asks each language's Wikipedia for a list of random articles, downloads
+their plain-text extracts, cuts each article into pieces of about 100 characters
+(at word boundaries), and saves everything to `data/languages_raw.csv`.
+The script records which article each piece came from (`article` column).
+
+**Raw file:** `data/languages_raw.csv` — columns: `text`, `language`, `article`.
+Target: **at least 100 pieces per language** (the script aims for ~150 to leave
+room for cleaning). Each piece is ~80–140 characters.
+
+**Cleaning** (see `load_data()` in `tools.py`): remove duplicate pieces, remove
+pieces that are too short after removing non-letter characters (< 30 letters —
+too little signal), collapse whitespace.
