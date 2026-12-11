@@ -80,7 +80,7 @@ def train_models(X, y):
         "mlp": accuracy_score(y_test, mlp.predict(X_test)),
         "baseline": accuracy_score(y_test, baseline.predict(X_test)),
     }
-    return logistic, mlp, baseline, X_test, y_test, scores, idx_train, idx_test
+    return logistic, mlp, baseline, X_test, y_test, scores
 
 
 @st.cache_data
@@ -100,7 +100,7 @@ def accuracy_by_length(texts, y, vocab):
     return lengths, accuracies
 
 
-def chi_square_two_languages(counts_a, counts_b, lang_a, lang_b):
+def chi_square_two_languages(counts_a, counts_b):
     """Chi-square test: are the letter distributions of two languages different?
 
     H0: the share of every letter is the same in both languages.
@@ -210,8 +210,8 @@ plt.close(fig)
 
 st.subheader("A statistical test: are the letter distributions really different?")
 counts = letter_counts_by_language(data)
-chi2_pe, p_pe, dof_pe = chi_square_two_languages(counts["Polish"], counts["English"], "Polish", "English")
-chi2_fr, p_fr, dof_fr = chi_square_two_languages(counts["French"], counts["Spanish"], "French", "Spanish")
+chi2_pe, p_pe, dof_pe = chi_square_two_languages(counts["Polish"], counts["English"])
+chi2_fr, p_fr, dof_fr = chi_square_two_languages(counts["French"], counts["Spanish"])
 st.markdown(f"""
 **Chi-square test** (letters × language, rare letters merged into "other").
 
@@ -233,7 +233,7 @@ st.markdown(f"""
 in our vocabulary (a-z plus ą, ę, ó, ü, ñ, é...). **Output:** the language (5 classes).
 Split: 75% training / 25% test, `random_state=0`, stratified (same split as the Keras notebook).
 """)
-logistic, mlp, baseline, X_test, y_test, scores, idx_train, idx_test = train_models(X, y)
+logistic, mlp, baseline, X_test, y_test, scores = train_models(X, y)
 col1, col2, col3 = st.columns(3)
 col1.metric("Logistic regression", f"{scores['logistic']:.1%}")
 col2.metric("MLP (neural network)", f"{scores['mlp']:.1%}")
@@ -267,8 +267,8 @@ ax.set_title("Accuracy vs text length (logistic regression, same split)")
 ax.set_xticks(lengths)
 st.pyplot(fig)
 plt.close(fig)
-st.caption("This is the Central-Limit-theorem intuition: a few characters rarely contain the "
-           "distinctive letters; ~100 characters is usually enough.")
+st.caption("Very short pieces usually do not contain the distinctive letters at all, "
+           "so the model cannot tell the languages apart. Around 100 characters is usually enough.")
 
 st.subheader("Our Keras network (part I)")
 results_file = Path("results/keras_results.json")                # made by keras_part.ipynb on our computer
