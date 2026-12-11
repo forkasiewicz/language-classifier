@@ -285,3 +285,43 @@ if results_file.exists():
                 "the network is memorising the training data.")
 else:
     st.warning("No Keras results yet: run keras_part.ipynb - it saves results/keras_results.json and the learning curve.")
+
+# ---------------------------------------------------------------- 5. try it yourself (1.5 min)
+st.header("5. Try it yourself")
+user_text = st.text_area("Type a sentence in any language (Polish, English, German, Spanish, French...):",
+                         value="Zażółć gęślą jaźń.", height=80)
+if user_text.strip():
+    n_letters = sum(ch.isalpha() for ch in user_text)
+    if n_letters < 30:
+        st.warning(f"Your text has only {n_letters} letters — our models were trained on pieces with at least 30. "
+                   "The prediction will be unreliable.")
+    freq = letter_frequencies(user_text)
+    row = pd.DataFrame([[freq.get(ch, 0.0) for ch in vocab]], columns=vocab)
+    probabilities = best_model.predict_proba(row)[0]
+    classes = best_model.classes_ if hasattr(best_model, "classes_") else best_model[-1].classes_
+    fig, ax = plt.subplots(figsize=(8, 3.5))
+    order = np.argsort(probabilities)
+    ax.barh([classes[i] for i in order], probabilities[order], color="mediumpurple")
+    ax.set_xlabel("probability")
+    ax.set_title(f"Our model thinks this text is: {classes[order][-1]}")
+    ax.set_xlim(0, 1)
+    st.pyplot(fig)
+    plt.close(fig)
+else:
+    st.info("Type something above to get a prediction.")
+
+# ---------------------------------------------------------------- 6. is our result real? (1.5 min)
+st.header("6. Is our result real?")
+st.markdown("""
+- **Limitations of our data:** Wikipedia is formal, encyclopaedic prose — real messages
+  (chat, subtitles, social media) look different (no diacritics, emoji, slang).
+  We only test 5 languages, and random articles can be about anything, so some pieces
+  are short lists or unusual topics.
+- **Limitations of our model:** it sees ONLY letter frequencies — no word order, no words.
+  It cannot detect a language it has never been trained on, and it fails on texts where
+  people skip the special letters ("ez byloby latwo" instead of "że byloby łatwo").
+- **What surprised us:** *(we filled this in after seeing the results — see below)*
+- **What the AI got wrong (and how we noticed):** *(see below)*
+- **With more time we would:** add more languages, use letter *pairs* (bigrams) instead of
+  single letters, and test on real chat messages.
+""")
