@@ -1,0 +1,33 @@
+name: app-check
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 12 * * *"     # once a day; the ping also wakes the sleeping free app up
+  workflow_dispatch:          # the manual button on the Actions page
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Is the Streamlit app alive?
+        env:
+          APP_URL: ${{ vars.APP_URL || 'https://language-classifier.streamlit.app' }}
+        run: |
+          echo "checking $APP_URL/_stcore/health ..."
+          for attempt in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -m 120 "$APP_URL/_stcore/health" || echo 000)
+            echo "attempt $attempt: HTTP $code"
+            if [ "$code" = "200" ]; then
+              echo "the app is up"
+              exit 0
+            fi
+            if [ "$code" = "404" ]; then
+              echo "::notice::no app at this address yet - deploy it on share.streamlit.io (if you pick a different subdomain, set the repository variable APP_URL)"
+              exit 0
+            fi
+            sleep 20        # the app might be sleeping and waking up
+          done
+          echo "the app did not answer with 200"
+          exit 1
